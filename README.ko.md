@@ -37,23 +37,25 @@ Veloce는 [WinRust](https://github.com/Lemxy/WinRust)를 바탕으로 하며, �
 
 ## veloce 설치
 
-아직 바로 내려받을 수 있는 veloce가 없어 직접 빌드해야 합니다. 64비트 Windows 11, [Git](https://git-scm.com), MSVC 도구 체인을 쓰는 [Rust](https://rustup.rs)가 필요합니다.
+[최신 릴리스](https://github.com/patrickyong/Veloce/releases/latest)에서 `veloce-installer.exe`를 내려받으세요(64비트 Windows 11). 코드 서명이 없어 Windows SmartScreen이 경고를 표시합니다. 그런 다음 명령 프롬프트를 **관리자 권한으로** 열고 한 줄씩 실행하세요:
+
+```bat
+cd /d "%USERPROFILE%\Downloads"
+start /wait "" veloce-installer.exe install veloce --yes
+```
+
+두 번 클릭하지 말고 명령을 사용하세요. 설치 프로그램 창은 WinRust의 것이며 veloce가 나오지 않습니다. 자동 업데이트는 없습니다. 새 버전은 새 설치 프로그램을 내려받아 `install veloce --yes` 대신 `update veloce`로 실행하세요.
+
+> [!WARNING]
+> WinRust의 자체 바인 topbar와 함께 설치하지 마세요. WinRust가 이미 설치되어 있으면 그 자동 업데이트가 꺼집니다. 켜 두면 veloce가 없는 설치 프로그램으로 되돌아가기 때문입니다.
+
+**직접 빌드할 수도 있습니다.** [Git](https://git-scm.com)과 MSVC 도구 체인을 쓰는 [Rust](https://rustup.rs)가 필요합니다. 이때 설치 프로그램은 `target\release\plugin-launcher.exe`이며 사용법은 같습니다.
 
 ```powershell
 git clone https://github.com/patrickyong/Veloce.git
 cd Veloce
 powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 ```
-
-그런 다음 같은 폴더에서 명령 프롬프트를 **관리자 권한으로** 열고 한 줄씩 실행하세요:
-
-```bat
-start /wait "" target\release\plugin-launcher.exe autoupdate off
-start /wait "" target\release\plugin-launcher.exe install veloce --yes
-```
-
-> [!WARNING]
-> **설치할 때마다 위와 같이 먼저 자동 업데이트를 끄세요.** 업데이트 프로그램은 veloce가 들어 있지 않은 WinRust 릴리스를 내려받습니다. WinRust의 자체 바인 topbar와 함께 설치하지 마세요.
 
 ## veloce 설정
 
@@ -64,16 +66,16 @@ start /wait "" target\release\plugin-launcher.exe install veloce --yes
 ## veloce 제거
 
 ```bat
-start /wait "" target\release\plugin-launcher.exe uninstall veloce
+start /wait "" veloce-installer.exe uninstall veloce
 ```
 
-빌드한 폴더에서 관리자 권한으로 실행하세요. Windows 작업 표시줄이 돌아오고, `%APPDATA%\WinRust\`에 있는 본인의 설정과 설치 로그만 남습니다. 비정상 종료 뒤 작업 표시줄이 보이지 않으면 `veloce.exe --restore`를 실행하세요.
+설치 프로그램이 있는 폴더에서 관리자 권한으로 실행하세요. **설정 → 앱 → 설치된 앱 → WinRust → 제거**로도 제거할 수 있지만, 다른 WinRust 프로그램도 함께 제거됩니다. Windows 작업 표시줄이 돌아오고, `%APPDATA%\WinRust\`에 있는 본인의 설정과 설치 로그만 남습니다. 비정상 종료 뒤 작업 표시줄이 보이지 않으면 `veloce.exe --restore`를 실행하세요.
 
 ---
 
 ## WinRust 기반
 
-아래는 WinRust 자체의 페이지로, 파일 관리자, 검색, 작업 관리자 등 veloce와 함께 쓸 수 있는 프로그램을 소개합니다. 다운로드 단추는 **veloce가 들어 있지 않은** WinRust 릴리스로 연결됩니다.
+아래는 WinRust 자체의 페이지로, 파일 관리자, 검색, 작업 관리자 등 veloce와 함께 쓸 수 있는 프로그램을 소개합니다. 다운로드 단추는 **veloce가 들어 있지 않은** WinRust 릴리스로 연결됩니다. 거기에 설명된 자동 업데이트는 이 저장소의 빌드에 들어 있지 않습니다.
 
 <p align="center"><img src="assets/logo.svg" alt="WinRust" width="140"></p>
 

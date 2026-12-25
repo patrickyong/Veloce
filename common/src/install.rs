@@ -42,9 +42,13 @@ pub fn installed_version() -> Option<String> {
     installed_version_in(&home(), arp.as_deref())
 }
 
+/// Automatic updates are left out of this fork's builds: the updater (`src/update`) reads WinRust's releases, whose
+/// `WinRust.exe` has no veloce. To bring them back: this fork's own `BASE` and `update-key.pub`, and signed releases.
+pub const UPDATES: bool = false;
+
 /// Whether automatic updates are enabled (`HKLM\...\Uninstall\WinRust\AutoUpdate != 0`). Defaults to `true` when missing.
 pub fn autoupdate_enabled() -> bool {
-    crate::reg::get_dword(ARP_KEY, "AutoUpdate") != Some(0)
+    UPDATES && crate::reg::get_dword(ARP_KEY, "AutoUpdate") != Some(0)
 }
 
 /// `Some(enabled)` when `WinRust.exe` is installed under `%ProgramFiles%\WinRust`, or `None` when not installed.

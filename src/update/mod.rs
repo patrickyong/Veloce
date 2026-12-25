@@ -10,7 +10,7 @@ mod engine;
 mod manifest;
 mod swap;
 use engine::{ReleaseConfig, ReleaseTransport, apply_targets, check_release, latest_newer_version, needs_update};
-use i18n::install::{ARP_KEY as ARP, autoupdate_enabled, home, self_exe, version_file};
+use i18n::install::{ARP_KEY as ARP, UPDATES, autoupdate_enabled, home, self_exe, version_file};
 use manifest::{marker_outdated, sha256_hex, ver};
 
 /// The owner's ed25519 public key (`winrust-sign keygen`). The private half never enters the repository.
@@ -67,6 +67,9 @@ fn sweep() {
 /// `autoupdate`: one check. Each file is on its own: a failed download leaves the others updated and itself as it was.
 /// `now`: a person asked, so the switch that turns the daily check off does not apply.
 pub(crate) fn autoupdate(now: bool) -> Result<String, String> {
+    if !UPDATES {
+        return Ok(no_updates().into());
+    }
     if !now && !autoupdate_enabled() {
         return Ok(t!("автообновление отключено", "autoupdate: disabled", ja: "自動更新: 無効", pt: "autoupdate: desativado", zh: "自动更新：已禁用").into());
     }
@@ -136,8 +139,16 @@ pub(crate) fn current() -> &'static str {
     concat!("v", env!("CARGO_PKG_VERSION"))
 }
 
+/// The answer to `autoupdate`, `autoupdate now` and `autoupdate on` in a build without the updater.
+fn no_updates() -> &'static str {
+    t!("в этой сборке нет автообновления", "this build has no automatic updates", ja: "このビルドには自動更新がありません", pt: "esta compilação não tem atualizações automáticas", zh: "此版本不带自动更新", cs: "toto sestavení nemá automatické aktualizace", es: "esta compilación no tiene actualizaciones automáticas", de: "dieser Build hat keine automatischen Updates", fr: "cette version n’a pas de mises à jour automatiques", tr: "bu derlemede otomatik güncelleme yok", tw: "此版本不含自動更新", ko: "이 빌드에는 자동 업데이트가 없습니다")
+}
+
 /// Asks GitHub for the latest signed manifest (only to compare versions, nothing is installed); remembers a newer one in `NEWER`.
 pub(crate) fn look_for_update() -> Option<String> {
+    if !UPDATES {
+        return None;
+    }
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let work = env::temp_dir().join(format!("winrust-vercheck-{}-{nonce}", std::process::id()));
     fs::create_dir(&work).ok()?;
@@ -167,6 +178,9 @@ pub(crate) fn updater_sync() {
 
 /// Turns automatic updates on or off: persists `AutoUpdate` in HKLM and enables or disables the scheduled task.
 pub(crate) fn set_autoupdate(on: bool) -> Result<String, String> {
+    if on && !UPDATES {
+        return Err(no_updates().into());
+    }
     run("reg", &["add", ARP, "/v", "AutoUpdate", "/t", "REG_DWORD", "/d", if on { "1" } else { "0" }, "/f"])?;
     if on {
         let _ = enable();

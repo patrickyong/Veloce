@@ -37,23 +37,25 @@ O Veloce é baseado no [WinRust](https://github.com/Lemxy/WinRust), e este repos
 
 ## Instalar o veloce
 
-Ainda não há um download pronto do veloce, então é preciso compilá-lo. Você precisa do Windows 11 de 64 bits, do [Git](https://git-scm.com) e do [Rust](https://rustup.rs) com o conjunto de ferramentas MSVC.
+Baixe o `veloce-installer.exe` da [última versão](https://github.com/patrickyong/Veloce/releases/latest) (Windows 11 de 64 bits). Ele não tem assinatura de código, então o Windows SmartScreen vai avisar. Depois abra o Prompt de Comando **como administrador** e execute um comando de cada vez:
+
+```bat
+cd /d "%USERPROFILE%\Downloads"
+start /wait "" veloce-installer.exe install veloce --yes
+```
+
+Use os comandos, não um clique duplo: a janela do instalador é a do WinRust e não oferece o veloce. Não há atualizações automáticas. Para uma nova versão, baixe o novo instalador e execute-o com `update veloce` em vez de `install veloce --yes`.
+
+> [!WARNING]
+> Não instale o veloce junto com o topbar, a barra do WinRust. Se o WinRust já estiver instalado, as atualizações automáticas dele são desativadas: elas trariam de volta um instalador sem o veloce.
+
+**Ou compile você mesmo.** Você precisa do [Git](https://git-scm.com) e do [Rust](https://rustup.rs) com o conjunto de ferramentas MSVC. O instalador é então o `target\release\plugin-launcher.exe`, usado da mesma forma.
 
 ```powershell
 git clone https://github.com/patrickyong/Veloce.git
 cd Veloce
 powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 ```
-
-Depois abra o Prompt de Comando **como administrador** na mesma pasta e execute um comando de cada vez:
-
-```bat
-start /wait "" target\release\plugin-launcher.exe autoupdate off
-start /wait "" target\release\plugin-launcher.exe install veloce --yes
-```
-
-> [!WARNING]
-> **Desative as atualizações automáticas antes de cada instalação**, como acima. O atualizador baixa as versões do próprio WinRust, que não incluem o veloce. Não instale o veloce junto com o topbar, a barra do WinRust.
 
 ## Configurações do veloce
 
@@ -64,16 +66,16 @@ Para mudá-las, copie o arquivo de `%ProgramData%\WinRust\` para `%APPDATA%\WinR
 ## Remover o veloce
 
 ```bat
-start /wait "" target\release\plugin-launcher.exe uninstall veloce
+start /wait "" veloce-installer.exe uninstall veloce
 ```
 
-Execute como administrador, na pasta em que você compilou. A barra de tarefas do Windows volta; ficam só as suas próprias configurações em `%APPDATA%\WinRust\` e o log de instalação. Se a barra de tarefas sumir depois de uma falha, execute `veloce.exe --restore`.
+Execute como administrador, na pasta do instalador. **Configurações → Aplicativos → Aplicativos instalados → WinRust → Desinstalar** também funciona, mas remove os outros programas do WinRust também. A barra de tarefas do Windows volta; ficam só as suas próprias configurações em `%APPDATA%\WinRust\` e o log de instalação. Se a barra de tarefas sumir depois de uma falha, execute `veloce.exe --restore`.
 
 ---
 
 ## Baseado no WinRust
 
-Tudo abaixo é a página do próprio WinRust: o gerenciador de arquivos, a pesquisa, o Gerenciador de Tarefas e outros programas com os quais o veloce pode trabalhar. Os botões de download levam às versões do WinRust, **que não incluem o veloce**.
+Tudo abaixo é a página do próprio WinRust: o gerenciador de arquivos, a pesquisa, o Gerenciador de Tarefas e outros programas com os quais o veloce pode trabalhar. Os botões de download levam às versões do WinRust, **que não incluem o veloce**. As atualizações automáticas descritas ali não fazem parte das compilações deste repositório.
 
 <p align="center"><img src="assets/logo.svg" alt="WinRust" width="160"></p>
 

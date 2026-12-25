@@ -37,23 +37,25 @@ Veloce は [WinRust](https://github.com/Lemxy/WinRust) を土台にしており�
 
 ## veloce のインストール
 
-veloce のビルド済みダウンロードはまだないため、自分でビルドします。64 ビット版の Windows 11、[Git](https://git-scm.com)、MSVC ツールチェーンの [Rust](https://rustup.rs) が必要です。
+[最新リリース](https://github.com/patrickyong/Veloce/releases/latest)から `veloce-installer.exe` をダウンロードします (64 ビット版 Windows 11)。コード署名がないため、Windows SmartScreen が警告を表示します。次に、コマンド プロンプトを**管理者として**開き、1 行ずつ実行します:
+
+```bat
+cd /d "%USERPROFILE%\Downloads"
+start /wait "" veloce-installer.exe install veloce --yes
+```
+
+ダブルクリックではなくコマンドを使ってください。インストーラーのウィンドウは WinRust のもので、veloce は表示されません。自動更新はありません。新しいバージョンにするには、新しいインストーラーをダウンロードし、`install veloce --yes` の代わりに `update veloce` を付けて実行します。
+
+> [!WARNING]
+> WinRust 自身のバーである topbar と一緒にインストールしないでください。WinRust がすでにインストールされている場合、その自動更新はオフになります。オンのままだと、veloce を含まないインストーラーに戻ってしまうためです。
+
+**自分でビルドすることもできます。** [Git](https://git-scm.com) と、MSVC ツールチェーンの [Rust](https://rustup.rs) が必要です。その場合のインストーラーは `target\release\plugin-launcher.exe` で、使い方は同じです。
 
 ```powershell
 git clone https://github.com/patrickyong/Veloce.git
 cd Veloce
 powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 ```
-
-次に、同じフォルダーでコマンド プロンプトを**管理者として**開き、1 行ずつ実行します:
-
-```bat
-start /wait "" target\release\plugin-launcher.exe autoupdate off
-start /wait "" target\release\plugin-launcher.exe install veloce --yes
-```
-
-> [!WARNING]
-> **インストールのたびに、上のとおり先に自動更新をオフにしてください。** 自動更新は veloce を含まない WinRust のリリースをダウンロードします。WinRust 自身のバーである topbar と一緒にインストールしないでください。
 
 ## veloce の設定
 
@@ -64,16 +66,16 @@ start /wait "" target\release\plugin-launcher.exe install veloce --yes
 ## veloce の削除
 
 ```bat
-start /wait "" target\release\plugin-launcher.exe uninstall veloce
+start /wait "" veloce-installer.exe uninstall veloce
 ```
 
-ビルドしたフォルダーで、管理者として実行します。Windows のタスクバーが戻り、残るのは `%APPDATA%\WinRust\` にある自分の設定とインストール ログだけです。クラッシュ後にタスクバーが消えたままの場合は、`veloce.exe --restore` を実行してください。
+インストーラーのあるフォルダーで、管理者として実行します。**設定 → アプリ → インストールされているアプリ → WinRust → アンインストール** でも削除できますが、ほかの WinRust プログラムも一緒に削除されます。Windows のタスクバーが戻り、残るのは `%APPDATA%\WinRust\` にある自分の設定とインストール ログだけです。クラッシュ後にタスクバーが消えたままの場合は、`veloce.exe --restore` を実行してください。
 
 ---
 
 ## WinRust がベース
 
-ここから下は WinRust 自身のページです。ファイル マネージャー、検索、タスク マネージャーなど、veloce と組み合わせて使えるプログラムを紹介しています。ダウンロード ボタンの先は WinRust のリリースで、**veloce は含まれていません**。
+ここから下は WinRust 自身のページです。ファイル マネージャー、検索、タスク マネージャーなど、veloce と組み合わせて使えるプログラムを紹介しています。ダウンロード ボタンの先は WinRust のリリースで、**veloce は含まれていません**。 そこで説明されている自動更新は、このリポジトリのビルドには含まれていません。
 
 <p align="center"><img src="assets/logo.svg" alt="WinRust" width="160"></p>
 

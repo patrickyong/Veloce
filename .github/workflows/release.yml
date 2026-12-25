@@ -1,0 +1,57 @@
+# Publishes a veloce release: Actions > release > Run workflow. Builds, runs every check, then uploads the installer.
+# The version is the one in plugins/veloce/Cargo.toml: raise it for the next release. Nothing is published when a step fails.
+# scripts/release.ps1 is WinRust's own (its signing key, its repository); it is not used here.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Draft (only you see it until you publish it on the Releases page)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # creates the tag and the release
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRAFT: ${{ inputs.draft }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        shell: pwsh
+        run: |
+          $m = Select-String -Path plugins/veloce/Cargo.toml -Pattern '^version = "(\d+\.\d+\.\d+)"' | Select-Object -First 1
+          if (-not $m) { throw 'no version in plugins/veloce/Cargo.toml' }
+          $v = $m.Matches[0].Groups[1].Value
+          $names = gh release list --limit 1000 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE) { throw 'could not list the releases' }
+          if ($names -contains "veloce-v$v") { throw "veloce $v is already released: raise the version in plugins/veloce/Cargo.toml" }
+          "VERSION=$v" >> $env:GITHUB_ENV
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            plugins/rust-search
+            plugins/chrome-rs
+      - name: Build all (plugins, payload, installer)
+        run: powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
+      - name: Clippy and tests
+        run: powershell -ExecutionPolicy Bypass -File scripts\check.ps1
+      - name: Publish
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item target/release/plugin-launcher.exe release/veloce-installer.exe
+          $sha = (Get-FileHash release/veloce-installer.exe -Algorithm SHA256).Hash.ToLower()
+          $notes = (Get-Content .github/release-notes.md -Raw) + "`nSHA-256 of ``veloce-installer.exe``: ``$sha```n"
+          Set-Content release/notes.md $notes -NoNewline
+          $more = if ($env:DRAFT -eq 'true') { @('--draft') } else { @() }
+          gh release create "veloce-v$env:VERSION" release/veloce-installer.exe --target $env:GITHUB_SHA --title "Veloce $env:VERSION" --notes-file release/notes.md @more
+          if ($LASTEXITCODE) { throw 'gh release create failed' }
