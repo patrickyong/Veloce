@@ -52,6 +52,6 @@ jobs:
           $sha = (Get-FileHash release/veloce-installer.exe -Algorithm SHA256).Hash.ToLower()
           $notes = (Get-Content .github/release-notes.md -Raw) + "`nSHA-256 of ``veloce-installer.exe``: ``$sha```n"
           Set-Content release/notes.md $notes -NoNewline
-          $more = if ($env:DRAFT -eq 'true') { @('--draft') } else { @() }
+          $more = @(if ($env:DRAFT -eq 'true') { '--draft' }) # @() outside: a lone string would be passed letter by letter
           gh release create "veloce-v$env:VERSION" release/veloce-installer.exe --target $env:GITHUB_SHA --title "Veloce $env:VERSION" --notes-file release/notes.md @more
           if ($LASTEXITCODE) { throw 'gh release create failed' }
