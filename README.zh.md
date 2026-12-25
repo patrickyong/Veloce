@@ -37,23 +37,25 @@ Veloce 基于 [WinRust](https://github.com/Lemxy/WinRust)，本仓库是它的�
 
 ## 安装 veloce
 
-veloce 目前还没有现成的下载，需要自己编译。你需要 64 位 Windows 11、[Git](https://git-scm.com) 和使用 MSVC 工具链的 [Rust](https://rustup.rs)。
+从[最新版本](https://github.com/patrickyong/Veloce/releases/latest)下载 `veloce-installer.exe`（64 位 Windows 11）。它没有代码签名，Windows SmartScreen 会发出警告。然后**以管理员身份**打开命令提示符，逐条运行：
+
+```bat
+cd /d "%USERPROFILE%\Downloads"
+start /wait "" veloce-installer.exe install veloce --yes
+```
+
+请使用命令，不要双击：安装程序的窗口是 WinRust 的，其中没有 veloce。没有自动更新。要升级到新版本，请下载新的安装程序，并用 `update veloce` 代替 `install veloce --yes` 运行。
+
+> [!WARNING]
+> 不要把 veloce 与 WinRust 自带的任务栏 topbar 一起安装。如果已经安装了 WinRust，它的自动更新会被关闭，否则会换回不含 veloce 的安装程序。
+
+**也可以自己编译。** 你需要 [Git](https://git-scm.com) 和使用 MSVC 工具链的 [Rust](https://rustup.rs)。这时安装程序是 `target\release\plugin-launcher.exe`，用法相同。
 
 ```powershell
 git clone https://github.com/patrickyong/Veloce.git
 cd Veloce
 powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 ```
-
-然后在同一文件夹中**以管理员身份**打开命令提示符，逐条运行：
-
-```bat
-start /wait "" target\release\plugin-launcher.exe autoupdate off
-start /wait "" target\release\plugin-launcher.exe install veloce --yes
-```
-
-> [!WARNING]
-> **每次安装前都要先关闭自动更新**，如上所示。更新程序下载的是 WinRust 自己的版本，其中不包含 veloce。不要把 veloce 与 WinRust 自带的任务栏 topbar 一起安装。
 
 ## veloce 设置
 
@@ -64,16 +66,16 @@ start /wait "" target\release\plugin-launcher.exe install veloce --yes
 ## 卸载 veloce
 
 ```bat
-start /wait "" target\release\plugin-launcher.exe uninstall veloce
+start /wait "" veloce-installer.exe uninstall veloce
 ```
 
-在编译所用的文件夹中以管理员身份运行。Windows 任务栏会恢复；只保留 `%APPDATA%\WinRust\` 中你自己的设置和安装日志。如果崩溃后任务栏没有出现，请运行 `veloce.exe --restore`。
+在安装程序所在的文件夹中以管理员身份运行。也可以用 **设置 → 应用 → 安装的应用 → WinRust → 卸载**，但这会同时移除其他 WinRust 程序。Windows 任务栏会恢复；只保留 `%APPDATA%\WinRust\` 中你自己的设置和安装日志。如果崩溃后任务栏没有出现，请运行 `veloce.exe --restore`。
 
 ---
 
 ## 基于 WinRust
 
-以下是 WinRust 自己的页面，介绍文件管理器、搜索、任务管理器以及其他可与 veloce 配合使用的程序。其中的下载按钮指向 WinRust 的版本，**不包含 veloce**。
+以下是 WinRust 自己的页面，介绍文件管理器、搜索、任务管理器以及其他可与 veloce 配合使用的程序。其中的下载按钮指向 WinRust 的版本，**不包含 veloce**。 其中介绍的自动更新不包含在本仓库的构建中。
 
 <p align="center"><img src="assets/logo.svg" alt="WinRust" width="160"></p>
 

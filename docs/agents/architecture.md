@@ -43,7 +43,8 @@ parts of Windows. Each program is its own exe; none of them links to another. Th
    written to `%ProgramFiles%\WinRust\journal\<plugin>.txt` first, and uninstall replays it. Failed first installs roll back at once.
 4. Updates: a SYSTEM scheduled task runs `WinRust.exe autoupdate`. It reads the signed manifest of the latest GitHub release,
    downloads only changed exes, and swaps each in by renaming the running one to `.old` (`src/update/`). The signing public key
-   is `update-key.pub`.
+   is `update-key.pub`. This fork's builds leave the updater out (`UPDATES` in `common/src/install.rs`): it reads WinRust's
+   releases, which have no veloce. Releases of this fork: `.github/workflows/release.yml`, started by hand.
 5. Programs find each other by path (`targets()` in `src/update/mod.rs` lists where each exe lives), by `winrust-common` helpers
    (`launch`, `settings`, `style`) and by the settings under `%ProgramData%\WinRust` and `%APPDATA%\WinRust`.
 6. Language and style are global: the language file is read by every program and a "style changed" window message makes them repaint.
